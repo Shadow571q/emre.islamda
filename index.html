@@ -2,8 +2,29 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Emre İslam’da</title>
+
+<!-- iOS Ana Ekran & Önbellek Kontrolü -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Emre İslam’da">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<script>
+const APP_VERSION = "1.0.2"; // Her güncellemede burayı değiştir
+try {
+  if (localStorage.getItem("emre_app_version") !== APP_VERSION) {
+    localStorage.setItem("emre_app_version", APP_VERSION);
+    if (!location.search.includes("v=" + APP_VERSION)) {
+      location.replace(location.pathname + "?v=" + APP_VERSION);
+    }
+  }
+} catch (e) {}
+</script>
+
 <style>
 :root {
   --bg: #eef4f4;
@@ -33,10 +54,126 @@
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   line-height: 1.5;
-  padding-bottom: 90px;
+  padding-bottom: 96px;
+  transition: background .35s ease, color .35s ease;
 }
+
+/* ---------- Animasyonlar ---------- */
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes floatMoon {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+@keyframes loadBar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+@keyframes nextGlow {
+  0%, 100% { box-shadow: 0 10px 24px rgba(23, 74, 139, .24); }
+  50% { box-shadow: 0 14px 32px rgba(17, 140, 140, .38); }
+}
+@keyframes beadPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.38); }
+  100% { transform: scale(1); }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.85); }
+}
+@keyframes cardFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Splash & Dil Ekranı ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: linear-gradient(155deg, #0e2e57 0%, #174a8b 52%, #118c8c 100%);
+  color: #fff;
+  transition: opacity .5s ease, visibility .5s ease;
+}
+.overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.splash-moon {
+  font-size: 4.2rem;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .28));
+  animation: floatMoon 2.6s ease-in-out infinite;
+}
+.splash-title {
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  letter-spacing: .5px;
+  margin-bottom: 6px;
+}
+.splash-sub {
+  opacity: .85;
+  font-size: .95rem;
+  margin-bottom: 24px;
+}
+.loader-track {
+  width: 190px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .22);
+  overflow: hidden;
+}
+.loader-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  animation: loadBar 1.25s ease-in-out infinite;
+}
+.lang-box {
+  width: 100%;
+  max-width: 340px;
+  background: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 22px;
+  padding: 24px 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .22);
+}
+.lang-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  background: #ffffff;
+  color: #10283f;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.lang-btn:active {
+  transform: scale(.96);
+}
+
+/* ---------- Ana Arayüz ---------- */
 .wrap {
   max-width: 480px;
   margin: 0 auto;
@@ -51,11 +188,11 @@ header {
 .header-actions {
   display: flex;
   gap: 6px;
-  flex-shrink: 0;
+  align-items: center;
 }
 h1 {
   font-family: Georgia, serif;
-  font-size: 1.6rem;
+  font-size: 1.55rem;
   color: var(--cobalt);
 }
 h2 {
@@ -64,7 +201,7 @@ h2 {
 }
 .date {
   color: var(--soft);
-  font-size: .85rem;
+  font-size: .83rem;
 }
 button,
 select,
@@ -73,11 +210,15 @@ input {
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 9px 12px;
+  transition: transform .15s ease, background .25s ease, border-color .25s ease;
 }
 button {
   cursor: pointer;
+}
+button:active {
+  transform: scale(.96);
 }
 button:focus-visible,
 select:focus-visible,
@@ -85,10 +226,10 @@ input:focus-visible {
   outline: 3px solid var(--turq);
   outline-offset: 2px;
 }
-.lang-toggle {
-  font-size: .85rem;
-  font-weight: 600;
-  padding: 9px 10px;
+#langToggle {
+  font-weight: 700;
+  font-size: .82rem;
+  padding: 8px 10px;
 }
 .page {
   display: none;
@@ -96,13 +237,16 @@ input:focus-visible {
 }
 .page.active {
   display: block;
+  animation: pageIn .36s cubic-bezier(.22, 1, .36, 1) both;
 }
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 16px;
   margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(16, 40, 63, .05);
+  animation: cardFade .4s ease both;
 }
 .row {
   display: flex;
@@ -115,31 +259,45 @@ input:focus-visible {
 }
 .next {
   text-align: center;
-  background: #174a8b;
+  background: linear-gradient(160deg, #174a8b 0%, #118c8c 100%);
   color: #ffffff;
-  border-radius: 90px 90px 16px 16px;
-  padding: 30px 16px 18px;
+  border-radius: 90px 90px 18px 18px;
+  padding: 30px 16px 20px;
   margin-bottom: 14px;
+  animation: nextGlow 4s ease-in-out infinite;
 }
 .countdown {
-  font-size: 2.6rem;
+  font-size: 2.65rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
+  letter-spacing: 1px;
 }
 .time {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 11px 8px;
+  padding: 11px 10px;
   border-bottom: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
+  border-radius: 8px;
+  transition: background .25s ease, transform .2s ease;
 }
 .time:last-child {
   border-bottom: 0;
 }
 .time.now {
+  background: rgba(17, 140, 140, .10);
   border-left: 5px solid var(--red);
   font-weight: 700;
+}
+.time.now label::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  display: inline-block;
+  animation: pulseDot 1.6s ease-in-out infinite;
 }
 .time label {
   display: flex;
@@ -149,6 +307,12 @@ input:focus-visible {
 .time input {
   width: 19px;
   height: 19px;
+  accent-color: var(--turq);
+}
+progress {
+  height: 10px;
+  border-radius: 99px;
+  overflow: hidden;
   accent-color: var(--turq);
 }
 .note {
@@ -168,10 +332,14 @@ input:focus-visible {
   height: 18px;
   border-radius: 50%;
   background: var(--line);
+  transition: background .25s ease, box-shadow .25s ease;
 }
 .bead.on {
   background: var(--turq);
-  box-shadow: inset -3px -3px 4px #0005;
+  box-shadow: inset -3px -3px 4px #0005, 0 0 8px rgba(17, 140, 140, .45);
+}
+.bead.pop {
+  animation: beadPop .32s ease;
 }
 #tap {
   position: absolute;
@@ -180,14 +348,18 @@ input:focus-visible {
   border: 4px solid var(--cobalt);
   user-select: none;
   touch-action: manipulation;
+  box-shadow: 0 8px 24px rgba(16, 40, 63, .10);
+  transition: transform .12s cubic-bezier(.34, 1.56, .64, 1), border-color .2s ease;
 }
 #tap:active {
-  transform: scale(.97);
+  transform: scale(.93);
+  border-color: var(--turq);
 }
 #count {
   display: block;
   font-size: 4rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .dhikr {
   text-align: center;
@@ -204,6 +376,7 @@ input:focus-visible {
   border: 3px solid var(--cobalt);
   border-radius: 50%;
   margin: 16px auto;
+  box-shadow: inset 0 0 24px rgba(17, 140, 140, .08);
 }
 .compass span {
   position: absolute;
@@ -211,6 +384,7 @@ input:focus-visible {
   left: 0;
   width: 100%;
   text-align: center;
+  font-weight: 700;
 }
 #needle {
   position: absolute;
@@ -253,194 +427,43 @@ nav {
   display: flex;
   background: var(--card);
   border-top: 1px solid var(--line);
-  padding: 8px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   gap: 6px;
+  z-index: 50;
 }
 nav button {
   flex: 1;
   border: 0;
+  font-weight: 600;
+  font-size: .9rem;
 }
 nav button.active {
   background: var(--turq);
   color: #ffffff;
-}
-
-/* ---------- Giriş Yüklenme Ekranı (Splash) ---------- */
-#splash {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(160deg, #174a8b 0%, #0d2f5a 55%, #118c8c 100%);
-  color: #ffffff;
-  text-align: center;
-  padding: 24px;
-  transition: opacity .5s ease, visibility .5s ease;
-}
-#splash.hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.splash-emblem {
-  width: 84px;
-  height: 84px;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.6rem;
-  margin-bottom: 18px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-  animation: floatPulse 1.8s ease-in-out infinite;
-}
-@keyframes floatPulse {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-6px) scale(1.04); }
-}
-.splash-title {
-  font-family: Georgia, serif;
-  font-size: 2rem;
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: 0.5px;
-  margin-bottom: 6px;
-}
-.splash-sub {
-  font-size: .92rem;
-  color: rgba(255, 255, 255, 0.85);
-  margin-bottom: 26px;
-}
-.splash-bar {
-  width: 210px;
-  height: 6px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.22);
-  overflow: hidden;
-}
-.splash-bar-fill {
-  width: 0%;
-  height: 100%;
-  border-radius: 99px;
-  background: #3cc4bd;
-  animation: loadFill 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes loadFill {
-  from { width: 0%; }
-  to { width: 100%; }
-}
-
-/* ---------- Dil Seçim Ekranı ---------- */
-#langOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(11, 26, 43, 0.72);
-  backdrop-filter: blur(6px);
-  padding: 20px;
-  transition: opacity .35s ease, visibility .35s ease;
-}
-#langOverlay.hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.lang-card {
-  width: 100%;
-  max-width: 360px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 28px 22px;
-  text-align: center;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-}
-.lang-icon {
-  font-size: 2.2rem;
-  margin-bottom: 10px;
-}
-.lang-card h2 {
-  font-family: Georgia, serif;
-  font-size: 1.35rem;
-  color: var(--cobalt);
-  margin-bottom: 4px;
-}
-.lang-card p {
-  color: var(--soft);
-  font-size: .88rem;
-  margin-bottom: 20px;
-}
-.lang-options {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.lang-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  border-radius: 14px;
-  border: 2px solid var(--line);
-  background: var(--bg);
-  font-size: 1.05rem;
-  font-weight: 600;
-  transition: transform .15s ease, border-color .2s ease, background .2s ease;
-}
-.lang-btn:hover,
-.lang-btn.selected {
-  border-color: var(--turq);
-  background: var(--card);
-}
-.lang-btn:active {
-  transform: scale(0.98);
-}
-.lang-btn span.flag {
-  font-size: 1.4rem;
-  margin-right: 10px;
-}
-.lang-btn span.code {
-  font-size: .8rem;
-  color: var(--turq);
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(17, 140, 140, .30);
 }
 </style>
 </head>
 <body>
 
-<!-- Giriş Yüklenme Ekranı -->
-<div id="splash" role="status" aria-live="polite">
-  <div class="splash-emblem" aria-hidden="true">🌙</div>
+<!-- Yüklenme (Splash) Ekranı -->
+<div class="overlay" id="splash">
+  <div class="splash-moon">☪️</div>
   <div class="splash-title">Emre İslam’da</div>
-  <div class="splash-sub" id="splashSub">Namaz Vakitleri • Zikir • Kıble</div>
-  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  <div class="splash-sub" id="splashSub">Yükleniyor…</div>
+  <div class="loader-track"><div class="loader-fill"></div></div>
 </div>
 
-<!-- Dil Seçim Ekranı -->
-<div id="langOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="langTitle">
-  <div class="lang-card">
-    <div class="lang-icon" aria-hidden="true">🌐</div>
-    <h2 id="langTitle">Dil Seçin / Select Language</h2>
-    <p>Devam etmek için dilinizi seçin<br>Choose your preferred language</p>
-    <div class="lang-options">
-      <button type="button" class="lang-btn" data-lang="tr">
-        <span><span class="flag">🇹🇷</span>Türkçe</span>
-        <span class="code">TR</span>
-      </button>
-      <button type="button" class="lang-btn" data-lang="en">
-        <span><span class="flag">🇬🇧</span>English</span>
-        <span class="code">EN</span>
-      </button>
-    </div>
+<!-- Dil Seçme Ekranı -->
+<div class="overlay hidden" id="langScreen">
+  <div class="lang-box">
+    <div style="font-size:2.4rem;margin-bottom:6px">🌐</div>
+    <h2 style="font-size:1.3rem;margin-bottom:4px">Dil Seçin / Choose Language</h2>
+    <p style="font-size:.86rem;opacity:.88;margin-bottom:8px">
+      Uygulamayı hangi dilde kullanmak istersiniz?
+    </p>
+    <button class="lang-btn" data-lang="tr">🇹🇷 Türkçe</button>
+    <button class="lang-btn" data-lang="en">🇬🇧 English</button>
   </div>
 </div>
 
@@ -451,7 +474,7 @@ nav button.active {
       <div class="date" id="date"></div>
     </div>
     <div class="header-actions">
-      <button id="langToggle" class="lang-toggle" aria-label="Dili değiştir / Change language">🌐 TR</button>
+      <button id="langToggle" aria-label="Dil değiştir">🌐 TR</button>
       <button id="sound" aria-label="Sesi aç veya kapat">🔊</button>
       <button id="theme" aria-label="Temayı değiştir">🌓</button>
     </div>
@@ -461,15 +484,15 @@ nav button.active {
   <section class="page active" id="vakit">
     <div class="row">
       <select id="country" aria-label="Ülke">
-        <option value="tr">🇹🇷 Türkiye</option>
-        <option value="uk">🏴󠁧󠁢󠁥󠁮󠁧󠁿 İngiltere</option>
+        <option value="tr" id="optTr">🇹🇷 Türkiye</option>
+        <option value="uk" id="optUk">🏴󠁧󠁢󠁥󠁮󠁧󠁿 İngiltere</option>
       </select>
       <select id="city" aria-label="Şehir"></select>
     </div>
     <div class="row">
       <select id="asr" aria-label="İkindi hesabı">
-        <option value="1">İkindi: Standart</option>
-        <option value="2">İkindi: Hanefi</option>
+        <option value="1" id="optAsr1">İkindi: Standart</option>
+        <option value="2" id="optAsr2">İkindi: Hanefi</option>
       </select>
     </div>
     <div class="next">
@@ -479,9 +502,9 @@ nav button.active {
     </div>
     <div class="card" id="times"></div>
     <div class="card">
-      <h2 id="todayPrayersTitle">Bugünkü namazlarım</h2>
+      <h2 id="todayTitle">Bugünkü namazlarım</h2>
       <div id="progress"></div>
-      <p class="note" id="todayPrayersNote">Kıldığın vakti yukarıdan işaretle.</p>
+      <p class="note" id="checkNote">Kıldığın vakti yukarıdan işaretle.</p>
     </div>
     <p class="note" id="method"></p>
   </section>
@@ -524,7 +547,7 @@ nav button.active {
       <h2 id="qiblaTitle">Kıble yönü</h2>
       <div class="compass">
         <div id="dial">
-          <span id="northLabel">K</span>
+          <span id="northMark">K</span>
           <div id="needle"></div>
         </div>
       </div>
@@ -583,33 +606,10 @@ const CITIES = {
   }
 };
 
-// ---------- Çoklu Dil Sözlüğü (TR / EN) ----------
 const I18N = {
   tr: {
-    locale: "tr-TR",
-    hijriLocale: "tr-TR-u-ca-islamic-umalqura",
-    splashSub: "Namaz Vakitleri • Zikir • Kıble",
-    nav: { vakit: "Vakitler", zikir: "Zikir", kible: "Kıble", hafta: "Hafta" },
-    countries: { tr: "🇹🇷 Türkiye", uk: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 İngiltere" },
-    asrOptions: { "1": "İkindi: Standart", "2": "İkindi: Hanefi" },
-    aria: {
-      country: "Ülke",
-      city: "Şehir",
-      asr: "İkindi hesabı",
-      dhikr: "Zikir",
-      target: "Hedef",
-      sound: "Sesi aç veya kapat",
-      theme: "Temayı değiştir",
-      lang: "Dili değiştir"
-    },
-    prayerNames: ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"],
-    nextLabel: name => `${name} vaktine kalan`,
-    clockLabel: (city, time) => `${city} saati ${time}`,
-    todayPrayersTitle: "Bugünkü namazlarım",
-    progressText: done => `${done} / 5 vakit`,
-    todayPrayersNote: "Kıldığın vakti yukarıdan işaretle.",
-    methodTr: "Diyanet yöntemine göre hesaplanır. Resmî takvim veya caminle birkaç dakika ya da daha fazla fark olabilir.",
-    methodUk: "ISNA 15° yöntemine göre hesaplanır. Resmî takvim veya caminle birkaç dakika ya da daha fazla fark olabilir.",
+    loading: "Yükleniyor…",
+    names: ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"],
     dhikrs: [
       ["Sübhanallah", "Allah her türlü eksiklikten uzaktır."],
       ["Elhamdülillah", "Hamd Allah’a mahsustur."],
@@ -618,88 +618,97 @@ const I18N = {
       ["Estağfirullah", "Allah’tan bağışlanma dilerim."],
       ["Salavat", "Peygamberimize salât ve selâm."]
     ],
-    customDhikrMeaning: "Kendi zikrin",
+    customMeaning: "Kendi zikrin",
+    optTr: "🇹🇷 Türkiye",
+    optUk: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 İngiltere",
+    optAsr1: "İkindi: Standart",
+    optAsr2: "İkindi: Hanefi",
+    todayTitle: "Bugünkü namazlarım",
+    checkNote: "Kıldığın vakti yukarıdan işaretle.",
+    prayersDone: n => `${n} / 5 vakit`,
+    remainingTo: name => `${name} vaktine kalan`,
+    cityTime: (city, t) => `${city} saati ${t}`,
+    methodTr: "Diyanet yöntemine göre",
+    methodUk: "ISNA 15° yöntemine göre",
+    methodSuffix: " hesaplanır. Resmî takvim veya caminle birkaç dakika ya da daha fazla fark olabilir.",
     customPlaceholder: "Kendi zikrini yaz",
-    addBtn: "Ekle",
-    tapLabel: "dokun",
-    undoBtn: "Geri al",
-    resetBtn: "Sıfırla",
+    add: "Ekle",
+    tap: "dokun",
+    undo: "Geri al",
+    reset: "Sıfırla",
     resetConfirm: "Emin misin? Tekrar dokun",
-    dhikrDone: round => `${round}. tur tamam. Allah kabul etsin.`,
-    dhikrLeft: left => `Hedefe ${left} kaldı`,
+    roundDone: r => `${r}. tur tamam. Allah kabul etsin.`,
+    leftToTarget: l => `Hedefe ${l} kaldı`,
     qiblaTitle: "Kıble yönü",
     north: "K",
     startCompass: "Canlı pusulayı başlat",
     qiblaNote: "Açı, gerçek kuzeyden saat yönünde ölçülür. Telefonu düz tut, metal ve mıknatıstan uzaklaştır.",
-    compassAligned: "Kıbleye dönüksün ✓",
-    compassTurn: (right, degVal) => `${right ? "Sağa" : "Sola"} ${degVal}° dön`,
-    compassDenied: "Sensör izni verilmedi.",
-    compassError: "Sensör izni alınamadı.",
-    compassSearching: "Pusula aranıyor…",
-    compassNoData: "Pusula verisi gelmedi. Telefonda https adresinden aç.",
+    qiblaOk: "Kıbleye dönüksün ✓",
+    turnRight: d => `Sağa ${d}° dön`,
+    turnLeft: d => `Sola ${d}° dön`,
+    permDenied: "Sensör izni verilmedi.",
+    permError: "Sensör izni alınamadı.",
+    searchingCompass: "Pusula aranıyor…",
+    noCompassData: "Pusula verisi gelmedi. Telefonda https adresinden aç.",
     weekTitle: "7 günlük vakitler",
-    dayHeader: "Gün"
+    dayCol: "Gün",
+    nav: ["Vakitler", "Zikir", "Kıble", "Hafta"],
+    locale: "tr-TR",
+    hijriLocale: "tr-TR-u-ca-islamic-umalqura"
   },
   en: {
-    locale: "en-GB",
-    hijriLocale: "en-GB-u-ca-islamic-umalqura",
-    splashSub: "Prayer Times • Dhikr • Qibla",
-    nav: { vakit: "Times", zikir: "Dhikr", kible: "Qibla", hafta: "Week" },
-    countries: { tr: "🇹🇷 Turkey", uk: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 United Kingdom" },
-    asrOptions: { "1": "Asr: Standard", "2": "Asr: Hanafi" },
-    aria: {
-      country: "Country",
-      city: "City",
-      asr: "Asr calculation",
-      dhikr: "Dhikr",
-      target: "Target",
-      sound: "Toggle sound",
-      theme: "Toggle theme",
-      lang: "Change language"
-    },
-    prayerNames: ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"],
-    nextLabel: name => `Time until ${name}`,
-    clockLabel: (city, time) => `${city} time ${time}`,
-    todayPrayersTitle: "Today's Prayers",
-    progressText: done => `${done} / 5 prayers`,
-    todayPrayersNote: "Check off each prayer you have completed above.",
-    methodTr: "Calculated using the Diyanet method. Times may differ by a few minutes from your official calendar or local mosque.",
-    methodUk: "Calculated using the ISNA 15° method. Times may differ by a few minutes from your official calendar or local mosque.",
+    loading: "Loading…",
+    names: ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"],
     dhikrs: [
       ["Subhanallah", "Glory be to Allah."],
       ["Alhamdulillah", "All praise is due to Allah."],
       ["Allahu Akbar", "Allah is the Greatest."],
-      ["La ilaha illallah", "There is no deity worthy of worship except Allah."],
+      ["La ilaha illallah", "There is no god but Allah."],
       ["Astaghfirullah", "I seek forgiveness from Allah."],
-      ["Salawat", "Peace and blessings be upon the Prophet."]
+      ["Salawat", "Peace and blessings upon the Prophet."]
     ],
-    customDhikrMeaning: "Your custom dhikr",
+    customMeaning: "Custom dhikr",
+    optTr: "🇹🇷 Turkey",
+    optUk: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 United Kingdom",
+    optAsr1: "Asr: Standard",
+    optAsr2: "Asr: Hanafi",
+    todayTitle: "Today’s Prayers",
+    checkNote: "Check off each prayer you have completed above.",
+    prayersDone: n => `${n} / 5 prayers`,
+    remainingTo: name => `Time left until ${name}`,
+    cityTime: (city, t) => `${city} time ${t}`,
+    methodTr: "Calculated using the Diyanet method",
+    methodUk: "Calculated using the ISNA 15° method",
+    methodSuffix: ". Times may differ by a few minutes from your local mosque or official calendar.",
     customPlaceholder: "Write your own dhikr",
-    addBtn: "Add",
-    tapLabel: "tap",
-    undoBtn: "Undo",
-    resetBtn: "Reset",
+    add: "Add",
+    tap: "tap",
+    undo: "Undo",
+    reset: "Reset",
     resetConfirm: "Are you sure? Tap again",
-    dhikrDone: round => `Round ${round} complete. May Allah accept it.`,
-    dhikrLeft: left => `${left} left to target`,
+    roundDone: r => `Round ${r} complete. May Allah accept it.`,
+    leftToTarget: l => `${l} left to target`,
     qiblaTitle: "Qibla Direction",
     north: "N",
     startCompass: "Start live compass",
-    qiblaNote: "Angle is measured clockwise from true north. Hold your phone flat and away from metal or magnets.",
-    compassAligned: "You are facing the Qibla ✓",
-    compassTurn: (right, degVal) => `Turn ${right ? "right" : "left"} ${degVal}°`,
-    compassDenied: "Sensor permission was denied.",
-    compassError: "Could not get sensor permission.",
-    compassSearching: "Searching for compass…",
-    compassNoData: "No compass data received. Open over https on your phone.",
-    weekTitle: "7-day schedule",
-    dayHeader: "Day"
+    qiblaNote: "Angle is measured clockwise from true north. Hold the phone flat and away from magnets.",
+    qiblaOk: "Aligned with Qibla ✓",
+    turnRight: d => `Turn right ${d}°`,
+    turnLeft: d => `Turn left ${d}°`,
+    permDenied: "Sensor permission denied.",
+    permError: "Could not get sensor permission.",
+    searchingCompass: "Searching for compass…",
+    noCompassData: "No compass data received. Open over https on a phone.",
+    weekTitle: "7-Day Prayer Times",
+    dayCol: "Day",
+    nav: ["Times", "Dhikr", "Qibla", "Week"],
+    locale: "en-GB",
+    hijriLocale: "en-GB-u-ca-islamic-umalqura"
   }
 };
 
 const $ = id => document.getElementById(id);
 
-// Kayıt: tarayıcı izin vermezse uygulama yine çalışır
 function load(key, fallback) {
   try {
     const value = localStorage.getItem("emre_" + key);
@@ -714,12 +723,8 @@ function save(key, value) {
   } catch (e) {}
 }
 
-let savedLang = null;
-try {
-  savedLang = localStorage.getItem("emre_lang");
-} catch (e) {}
-let lang = (savedLang === "en" || savedLang === "tr") ? savedLang : "tr";
-const t = () => I18N[lang];
+let lang = load("lang", null);
+const t = () => I18N[lang || "tr"];
 
 const state = load("state", {
   country: "tr",
@@ -734,90 +739,41 @@ const state = load("state", {
     ? "dark" : "light"
 });
 
-function applyLanguage() {
-  const dict = t();
-  document.documentElement.lang = lang;
-  $("langToggle").textContent = `🌐 ${lang.toUpperCase()}`;
-  $("langToggle").setAttribute("aria-label", dict.aria.lang);
-  $("splashSub").textContent = dict.splashSub;
-
-  // Navigasyon
-  $("navVakit").textContent = dict.nav.vakit;
-  $("navZikir").textContent = dict.nav.zikir;
-  $("navKible").textContent = dict.nav.kible;
-  $("navHafta").textContent = dict.nav.hafta;
-
-  // Ülke ve İkindi seçicileri
-  const countrySel = $("country");
-  countrySel.options[0].textContent = dict.countries.tr;
-  countrySel.options[1].textContent = dict.countries.uk;
-  countrySel.setAttribute("aria-label", dict.aria.country);
-  $("city").setAttribute("aria-label", dict.aria.city);
-
-  const asrSel = $("asr");
-  asrSel.options[0].textContent = dict.asrOptions["1"];
-  asrSel.options[1].textContent = dict.asrOptions["2"];
-  asrSel.setAttribute("aria-label", dict.aria.asr);
-
-  // Header aria
-  $("sound").setAttribute("aria-label", dict.aria.sound);
-  $("theme").setAttribute("aria-label", dict.aria.theme);
-
-  // Bugünkü namazlar
-  $("todayPrayersTitle").textContent = dict.todayPrayersTitle;
-  $("todayPrayersNote").textContent = dict.todayPrayersNote;
-
-  // Zikirmatik
-  $("dhikr").setAttribute("aria-label", dict.aria.dhikr);
-  $("target").setAttribute("aria-label", dict.aria.target);
-  $("custom").placeholder = dict.customPlaceholder;
-  $("add").textContent = dict.addBtn;
-  $("tapLabel").textContent = dict.tapLabel;
-  $("undo").textContent = dict.undoBtn;
-  if (!armed) $("reset").textContent = dict.resetBtn;
-
-  // Kıble
-  $("qiblaTitle").textContent = dict.qiblaTitle;
-  $("northLabel").textContent = dict.north;
-  $("startCompass").textContent = dict.startCompass;
-  $("qiblaNote").textContent = dict.qiblaNote;
-
-  // Hafta
-  $("weekTitle").textContent = dict.weekTitle;
-
-  // Seçili dil butonunu işaretle
-  document.querySelectorAll(".lang-btn").forEach(btn => {
-    btn.classList.toggle("selected", btn.dataset.lang === lang);
-  });
-
-  fillDhikrs();
-  renderCount();
-  renderTimes();
-  renderQibla();
-  renderWeek();
-  tick();
+function applyStaticText() {
+  const L = t();
+  document.documentElement.lang = lang || "tr";
+  $("splashSub").textContent = L.loading;
+  $("langToggle").textContent = `🌐 ${(lang || "tr").toUpperCase()}`;
+  $("optTr").textContent = L.optTr;
+  $("optUk").textContent = L.optUk;
+  $("optAsr1").textContent = L.optAsr1;
+  $("optAsr2").textContent = L.optAsr2;
+  $("todayTitle").textContent = L.todayTitle;
+  $("checkNote").textContent = L.checkNote;
+  $("custom").placeholder = L.customPlaceholder;
+  $("add").textContent = L.add;
+  $("tapLabel").textContent = L.tap;
+  $("undo").textContent = L.undo;
+  $("reset").textContent = L.reset;
+  $("qiblaTitle").textContent = L.qiblaTitle;
+  $("northMark").textContent = L.north;
+  $("startCompass").textContent = L.startCompass;
+  $("qiblaNote").textContent = L.qiblaNote;
+  $("weekTitle").textContent = L.weekTitle;
+  $("navVakit").textContent = L.nav[0];
+  $("navZikir").textContent = L.nav[1];
+  $("navKible").textContent = L.nav[2];
+  $("navHafta").textContent = L.nav[3];
 }
 
 function setLanguage(newLang) {
-  lang = newLang === "en" ? "en" : "tr";
-  try {
-    localStorage.setItem("emre_lang", lang);
-  } catch (e) {}
-  $("langOverlay").classList.add("hidden");
-  applyLanguage();
+  lang = newLang;
+  save("lang", lang);
+  applyStaticText();
+  fillDhikrs();
+  renderCount();
+  refresh();
 }
-
-function openLanguagePicker() {
-  document.querySelectorAll(".lang-btn").forEach(btn => {
-    btn.classList.toggle("selected", btn.dataset.lang === lang);
-  });
-  $("langOverlay").classList.remove("hidden");
-}
-
-document.querySelectorAll(".lang-btn").forEach(btn => {
-  btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
-});
-$("langToggle").addEventListener("click", openLanguagePicker);
 
 // ---------- Güneş hesabı ----------
 const rad = d => d * Math.PI / 180;
@@ -844,14 +800,14 @@ function prayerTimes(date) {
   const [y, m, d] = date.split("-").map(Number);
   const base = Date.UTC(y, m - 1, d);
   const jd = base / 86400000 + 2440587.5 - lng / 360;
-  const noon = tVal => fix(12 - sun(jd + tVal).eqt, 24);
-  function atAngle(angle, tVal, before) {
-    const decl = sun(jd + tVal).decl;
+  const noon = t => fix(12 - sun(jd + t).eqt, 24);
+  function atAngle(angle, t, before) {
+    const decl = sun(jd + t).decl;
     const cos = (-Math.sin(rad(angle))
       - Math.sin(decl) * Math.sin(rad(lat)))
       / (Math.cos(decl) * Math.cos(rad(lat)));
     const h = deg(Math.acos(cos)) / 15;
-    return noon(tVal) + (before ? -h : h);
+    return noon(t) + (before ? -h : h);
   }
   const turkey = state.country === "tr";
   const fajrAngle = turkey ? 18 : 15;
@@ -864,7 +820,6 @@ function prayerTimes(date) {
   const asr = atAngle(-deg(Math.atan(1 / shadow)), 0.55, false);
   let fajr = atAngle(fajrAngle, 0.2, true);
   let isha = atAngle(ishaAngle, 0.75, false);
-  // Kuzey enlemleri için açı temelli düzeltme
   const night = 24 - (sunset - sunrise);
   const fLimit = night * fajrAngle / 60;
   const iLimit = night * ishaAngle / 60;
@@ -875,7 +830,6 @@ function prayerTimes(date) {
     isha = sunset + iLimit;
   }
   const hours = [fajr, sunrise, noon(0.5), asr, sunset, isha];
-  // Türkiye için temkin dakikaları
   const temkin = turkey ? [0, -7, 5, 4, 7, 0] : [0, 0, 1, 0, 0, 0];
   return hours.map((h, i) => {
     const ms = base + (h - lng / 15) * 3600000
@@ -911,7 +865,7 @@ let shown = "";
 let upcoming = 0;
 
 function renderTimes() {
-  const dict = t();
+  const L = t();
   shown = today();
   const times = prayerTimes(shown);
   const done = state.done[shown] || [];
@@ -925,14 +879,14 @@ function renderTimes() {
       <label>
         ${i === 1 ? "☀️" : `<input type="checkbox"
           data-i="${i}" ${done.includes(i) ? "checked" : ""}>`}
-        ${dict.prayerNames[i]}
+        ${L.names[i]}
       </label>
       <span>${hm(tm)}</span>
     </div>`).join("");
   $("progress").innerHTML = `
     <progress max="5" value="${done.length}"
       style="width:100%"></progress>
-    <div>${dict.progressText(done.length)}</div>`;
+    <div>${L.prayersDone(done.length)}</div>`;
   const options = {
     timeZone: zone(),
     day: "numeric",
@@ -940,11 +894,10 @@ function renderTimes() {
     year: "numeric"
   };
   $("date").textContent =
-    new Date().toLocaleDateString(dict.locale, options) + " | " +
-    new Date().toLocaleDateString(dict.hijriLocale, options);
-  $("method").textContent = state.country === "tr"
-    ? dict.methodTr
-    : dict.methodUk;
+    new Date().toLocaleDateString(L.locale, options) + " | " +
+    new Date().toLocaleDateString(L.hijriLocale, options);
+  $("method").textContent =
+    (state.country === "tr" ? L.methodTr : L.methodUk) + L.methodSuffix;
 }
 
 function tick() {
@@ -952,6 +905,7 @@ function tick() {
     renderTimes();
     renderWeek();
   }
+  const L = t();
   const now = Date.now();
   let list = prayerTimes(today());
   let i = list.findIndex(tm => tm > now);
@@ -965,12 +919,11 @@ function tick() {
   lastNext = i === 1 ? 0 : list[i].getTime();
   const s = Math.floor((list[i] - now) / 1000);
   const pad = n => String(n).padStart(2, "0");
-  $("nextName").textContent = t().nextLabel(t().prayerNames[i]);
+  $("nextName").textContent = L.remainingTo(L.names[i]);
   $("countdown").textContent =
     `${pad(Math.floor(s / 3600))}:` +
     `${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
-  $("clock").textContent = t().clockLabel(state.city, hm(new Date()));
-  // Vakit değiştiyse listeyi yenile (uykudan dönünce de)
+  $("clock").textContent = L.cityTime(state.city, hm(new Date()));
   if (list[i].getTime() !== upcoming) {
     upcoming = list[i].getTime();
     renderTimes();
@@ -987,18 +940,17 @@ function renderQibla() {
   const angle = fix(deg(Math.atan2(y, x)), 360);
   qiblaAngle = angle;
   $("needle").style.transform = `rotate(${angle}deg)`;
-  $("qibla").textContent =
-    `${state.city}: ${angle.toFixed(1)}°`;
+  $("qibla").textContent = `${state.city}: ${angle.toFixed(1)}°`;
 }
 
 function renderWeek() {
-  const dict = t();
-  let html = `<tr><th>${dict.dayHeader}</th>`
-    + dict.prayerNames.map(n => `<th>${n}</th>`).join("") + "</tr>";
+  const L = t();
+  let html = `<tr><th>${L.dayCol}</th>`
+    + L.names.map(n => `<th>${n}</th>`).join("") + "</tr>";
   for (let i = 0; i < 7; i++) {
     const key = today(i);
     const day = new Date(key + "T12:00:00Z")
-      .toLocaleDateString(dict.locale, { weekday: "short" });
+      .toLocaleDateString(L.locale, { weekday: "short" });
     html += `<tr><th>${day}</th>`
       + prayerTimes(key).map(tm => `<td>${hm(tm)}</td>`).join("")
       + "</tr>";
@@ -1008,7 +960,7 @@ function renderWeek() {
 
 // ---------- Zikirmatik ----------
 const allDhikrs = () =>
-  t().dhikrs.concat(state.custom.map(c => [c, t().customDhikrMeaning]));
+  t().dhikrs.concat(state.custom.map(c => [c, t().customMeaning]));
 
 for (let i = 0; i < 33; i++) {
   const bead = document.createElement("i");
@@ -1027,8 +979,8 @@ function fillDhikrs() {
   $("dhikr").value = state.dhikr;
 }
 
-function renderCount() {
-  const dict = t();
+function renderCount(animateBead = false) {
+  const L = t();
   const [name, meaning] = allDhikrs()[state.dhikr] || allDhikrs()[0];
   const n = state.counts[name] || 0;
   const target = Number(state.target);
@@ -1038,10 +990,15 @@ function renderCount() {
   const lit = n && ((n - 1) % 33) + 1;
   document.querySelectorAll(".bead").forEach((b, i) => {
     b.classList.toggle("on", i < lit);
+    if (animateBead && i === lit - 1) {
+      b.classList.remove("pop");
+      void b.offsetWidth;
+      b.classList.add("pop");
+    }
   });
   $("status").textContent = n && n % target === 0
-    ? dict.dhikrDone(n / target)
-    : dict.dhikrLeft(target - (n % target));
+    ? L.roundDone(n / target)
+    : L.leftToTarget(target - (n % target));
   save("state", state);
 }
 
@@ -1054,7 +1011,7 @@ function change(step) {
   }
   if (step > 0 && n % state.target === 0) chime();
   else beep(step > 0 ? 720 : 320, 0.06);
-  renderCount();
+  renderCount(step > 0);
 }
 
 $("tap").onclick = () => change(1);
@@ -1062,18 +1019,18 @@ $("undo").onclick = () => change(-1);
 
 let armed = null;
 $("reset").onclick = () => {
-  const dict = t();
+  const L = t();
   if (!armed) {
-    $("reset").textContent = dict.resetConfirm;
+    $("reset").textContent = L.resetConfirm;
     armed = setTimeout(() => {
       armed = null;
-      $("reset").textContent = t().resetBtn;
+      $("reset").textContent = t().reset;
     }, 3000);
     return;
   }
   clearTimeout(armed);
   armed = null;
-  $("reset").textContent = dict.resetBtn;
+  $("reset").textContent = L.reset;
   state.counts[allDhikrs()[state.dhikr][0]] = 0;
   beep(220, 0.25);
   renderCount();
@@ -1147,6 +1104,17 @@ $("theme").onclick = () => {
   save("state", state);
 };
 
+$("langToggle").onclick = () => {
+  setLanguage((lang || "tr") === "tr" ? "en" : "tr");
+};
+
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.onclick = () => {
+    setLanguage(btn.dataset.lang);
+    $("langScreen").classList.add("hidden");
+  };
+});
+
 // ---------- Sesler ----------
 let audio = null;
 let lastNext = 0;
@@ -1195,6 +1163,7 @@ let sensorOk = false;
 let aligned = false;
 
 function onOrient(e) {
+  const L = t();
   let h = null;
   if (typeof e.webkitCompassHeading === "number") {
     h = e.webkitCompassHeading;
@@ -1205,14 +1174,13 @@ function onOrient(e) {
   const tilt = (screen.orientation && screen.orientation.angle) || 0;
   h = fix(h + tilt, 360);
   sensorOk = true;
-  // En kısa yoldan dön
   dialAngle += fix(-h - dialAngle + 180, 360) - 180;
   $("dial").style.transform = `rotate(${dialAngle}deg)`;
   const off = fix(qiblaAngle - h + 180, 360) - 180;
   const ok = Math.abs(off) < 5;
   $("turn").textContent = ok
-    ? t().compassAligned
-    : t().compassTurn(off > 0, Math.round(Math.abs(off)));
+    ? L.qiblaOk
+    : (off > 0 ? L.turnRight(Math.round(Math.abs(off))) : L.turnLeft(Math.round(Math.abs(off))));
   if (ok && !aligned) {
     beep(880, 0.3);
     if (navigator.vibrate) navigator.vibrate(120);
@@ -1221,36 +1189,36 @@ function onOrient(e) {
 }
 
 $("startCompass").onclick = async () => {
+  const L = t();
   const D = window.DeviceOrientationEvent;
   try {
     if (D && D.requestPermission) {
       if (await D.requestPermission() !== "granted") {
-        $("turn").textContent = t().compassDenied;
+        $("turn").textContent = L.permDenied;
         return;
       }
     }
   } catch (e) {
-    $("turn").textContent = t().compassError;
+    $("turn").textContent = L.permError;
     return;
   }
   addEventListener("deviceorientationabsolute", onOrient);
   addEventListener("deviceorientation", onOrient);
-  $("turn").textContent = t().compassSearching;
+  $("turn").textContent = L.searchingCompass;
   setTimeout(() => {
     if (!sensorOk) {
-      $("turn").textContent = t().compassNoData;
+      $("turn").textContent = L.noCompassData;
     }
   }, 2500);
 };
 
-// Kıble sekmesi açılınca çubuk dönerek yerine gelsin
 document.querySelector('[data-page="kible"]')
   .addEventListener("click", () => {
     const needle = $("needle");
     needle.style.transition = "none";
     needle.style.transform = "rotate(0deg)";
     needle.getBoundingClientRect();
-    needle.style.transition = "transform 1.5s ease-out";
+    needle.style.transition = "transform 1.5s cubic-bezier(.22,1,.36,1)";
     needle.style.transform = `rotate(${qiblaAngle + 360}deg)`;
   });
 
@@ -1260,18 +1228,20 @@ document.documentElement.dataset.theme = state.theme;
 $("country").value = state.country;
 $("asr").value = state.asr;
 $("target").value = state.target;
+applyStaticText();
 fillCities();
-applyLanguage();
+fillDhikrs();
+renderCount();
+refresh();
 setInterval(tick, 1000);
 
-// Giriş yüklenme ekranını ~1.8 sn sonra yumuşakça kapat;
-// dil daha önce seçilmediyse dil seçim ekranını aç.
+// Splash & İlk Dil Seçimi
 setTimeout(() => {
   $("splash").classList.add("hidden");
-  if (savedLang !== "tr" && savedLang !== "en") {
-    openLanguagePicker();
+  if (!lang) {
+    $("langScreen").classList.remove("hidden");
   }
-}, 1800);
+}, 1450);
 </script>
 </body>
 </html>
